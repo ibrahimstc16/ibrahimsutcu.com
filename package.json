@@ -1,0 +1,17 @@
+{
+  "name": "ibrahimsutcu.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "media": "bash scripts/prepare-media.sh",
+    "build": "node scripts/build.mjs",
+    "og": "node scripts/og.mjs",
+    "serve": "node scripts/serve.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
