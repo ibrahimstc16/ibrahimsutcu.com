@@ -154,7 +154,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
   ok(await p.locator('.top nav a').first().isVisible(), 'betiksiz menü'); await done(p);
 
   // Film
-  if (existsSync(join(root, media.film.src)) && name === 'chromium') {
+  if (media.film.enabled && existsSync(join(root, media.film.src)) && name === 'chromium') {
     const film = await open('/projeler/vizaexpress/');
     ok(film.mp4 === 0, 'oynatmadan mp4 istendi');
     await film.locator('.play').click();
@@ -171,6 +171,11 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
       console.log(`film: ${a.w}x${a.h}, ${a.d} sn, sarma ve klavye tamam`);
     }
     await done(film);
+  }
+  if (!media.film.enabled) {
+    const x = await open('/projeler/vizaexpress/');
+    ok(await x.locator('video,.play,[data-play],.transcript').count() === 0 && await x.locator('.vx-still').isVisible() && await x.locator('.buy').isVisible(), 'filmsiz sayfa');
+    await done(x); await browser.close(); console.log(`${name}: bitti (film kapalı)`); continue;
   }
   const ctx = await browser.newContext(); const e = await ctx.newPage();
   await e.route('**/*.mp4', (r) => r.fulfill({ status: 404, body: '' }));

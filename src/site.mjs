@@ -33,8 +33,8 @@ export const media = {
     width: 1122,
     height: 1402,
   },
-  /** Film git'e girmez; yayın yolu /media/vizaexpress-film.mp4. false: sayfa filmsiz kurulur. */
-  film: { enabled: true, src: '/media/vizaexpress-film.mp4', poster: '/assets/img/vizaexpress/poster-' },
+  /** Film git'e girmez; yayın yolu /media/vizaexpress-film.mp4. false: sayfa filmsiz kurulur. Açmadan önce dosyayı `git add -f` ile ekleyin. */
+  film: { enabled: false, src: '/media/vizaexpress-film.mp4', poster: '/assets/img/vizaexpress/poster-' },
 };
 
 /** @type {Record<Status, Text>} */

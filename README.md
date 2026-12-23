@@ -32,5 +32,5 @@ HTML dosyalarını elle düzenlemeyin, `npm run build` üzerine yazar.
 ## Medya ve yayın
 
 - `inputs/` (asıl dosyalar) ve `media/` git'e girmez.
-- Film yayında `/media/vizaexpress-film.mp4` adresinde olmalı (44,6 MB, yeniden kodlanmadı, yalnızca faststart). Yayından önce `git add -f media/vizaexpress-film.mp4` gerekir. GitHub'ın dosya sınırı 100 MB. Dosya yoksa sayfa açıklama gösterir, diğer bölümler çalışır.
+- Film şu an kapalı (`src/site.mjs`, `media.film.enabled`), sayfa ürün ekranlarıyla kurulur. Açınca film yayında `/media/vizaexpress-film.mp4` adresinde olmalı (44,6 MB, yeniden kodlanmadı, yalnızca faststart). Yayından önce `git add -f media/vizaexpress-film.mp4` gerekir. GitHub'ın dosya sınırı 100 MB. Dosya yoksa sayfa açıklama gösterir, diğer bölümler çalışır.
 - `_config.yml` kaynak kodu ve bu dosyayı yayından çıkarır. `.nojekyll` eklemeyin, yoksa bu ayar devre dışı kalır.

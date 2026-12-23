@@ -261,7 +261,7 @@ function viza(l) {
 <section class="vx"><div class="wrap">
   <div class="vx-head"><div><h1>VizaExpress</h1>${sale ? `<p class="sale">${t('Yazılım projesi satışta', 'VizaExpress is available for acquisition')}</p>` : ''}</div>
   <div><p class="big">${t('Polonya’da oturum izni başvurusu yapan kişiler ve dosyaları yöneten ekipler için belge takibini, eksikleri ve sonraki adımları tek yerde toplayan bir çalışma alanı.', 'A workspace for people applying for a residence permit in Poland and the teams handling their cases. It brings documents, missing items and next steps into one place.')}</p>
-  <p class="acts">${f.enabled ? `<button type="button" class="btn light" data-play hidden>${t('Tanıtım filmini izle · 1 dk', 'Watch the film · 1 min')}</button>` : ''}${sale ? `<a class="btn ghost" href="#${t('satin-alma', 'acquisition')}">${t('Satın alma hakkında görüşelim', 'Discuss the acquisition')}</a>` : ''}</p></div></div>
+  <p class="acts">${f.enabled ? `<button type="button" class="btn light" data-play hidden>${t('Tanıtım filmini izle · 1 dk', 'Watch the film · 1 min')}</button>` : ''}${sale ? `<a class="btn ${f.enabled ? 'ghost' : 'light'}" href="#${t('satin-alma', 'acquisition')}">${t('Satın alma hakkında görüşelim', 'Discuss the acquisition')}</a>` : ''}</p></div></div>
   ${f.enabled ? `<div class="film" data-film="${f.src}">
     <video width="1920" height="1080" playsinline preload="none" aria-label="${t('VizaExpress tanıtım filmi, İngilizce ekran yazıları, müzik', 'VizaExpress film, English on-screen text, music')}" hidden></video>
     <div class="poster"><img src="${f.poster}1280.webp" ${posters} width="1920" height="1080" alt="${t('Filmin kapanış karesi: VizaExpress logosu', 'Closing frame of the film: the VizaExpress logo')}" fetchpriority="high">
@@ -269,10 +269,10 @@ function viza(l) {
     <p class="film-err" role="alert" hidden>${t(`Film şu anda açılamadı. Ekran yazılarının tamamı aşağıda. Filmi istemek için bana yazabilirsiniz: ${site.email}`, `The film could not be loaded. All its on-screen text is below, or write to me and ask for it: ${site.email}`)}</p>
     <noscript><p><a href="${f.src}">${t('Tanıtım filmini aç (MP4, 45 MB)', 'Open the film (MP4, 45 MB)')}</a></p></noscript>
   </div>
-  <p class="film-note">${t('Film 1 dakika. Ekran yazıları İngilizce, konuşma yok, müzik var. Oynatınca yaklaşık 45 MB’a kadar veri kullanır.', 'One minute. On-screen text in English, music, no speech. Playing it uses up to about 45 MB of data.')}</p>` : ''}
+  <p class="film-note">${t('Film 1 dakika. Ekran yazıları İngilizce, konuşma yok, müzik var. Oynatınca yaklaşık 45 MB’a kadar veri kullanır.', 'One minute. On-screen text in English, music, no speech. Playing it uses up to about 45 MB of data.')}</p>
   <details class="transcript"><summary>${t('Filmdeki yazıların tamamı, Türkçe çevirisiyle', 'Everything written on screen in the film')}</summary>
   <table><caption class="sr">${t('Filmdeki ekran yazıları', 'On-screen text of the film')}</caption><thead><tr><th scope="col">${t('Süre', 'Time')}</th>${l === 'tr' ? '<th scope="col">Türkçesi</th>' : ''}<th scope="col">${t('Ekranda yazan', 'On screen')}</th></tr></thead><tbody>
-  ${script.map(([at, en, tr]) => `<tr><td>${at}</td>${l === 'tr' ? `<td>${tr}</td>` : ''}<td${l === 'tr' ? ' lang="en"' : ''}>${en}</td></tr>`).join('')}</tbody></table></details>
+  ${script.map(([at, en, tr]) => `<tr><td>${at}</td>${l === 'tr' ? `<td>${tr}</td>` : ''}<td${l === 'tr' ? ' lang="en"' : ''}>${en}</td></tr>`).join('')}</tbody></table></details>` : `<div class="vx-still">${visual('vizaexpress', l, true)}</div>`}
 </div></section>
 
 <section class="wrap vx-story">
