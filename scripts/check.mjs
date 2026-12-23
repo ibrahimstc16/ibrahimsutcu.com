@@ -22,7 +22,7 @@ for (const f of files.filter((x) => /\.(html|css|js|svg|xml|txt|json|webmanifest
   const m = banned.exec(text.toLocaleLowerCase('tr')) ?? banned.exec(text);
   ok(!m, `${f}: yasaklı ifade "${m?.[0]}"`);
 }
-ok(!files.some((f) => /\.(mp4|mov)$/.test(f)), 'film git’e girmiş');
+ok(files.filter((f) => /\.(mp4|mov)$/.test(f)).join() === (media.film.enabled ? media.film.src.slice(1) : ''), 'depodaki film dosyası');
 ok(files.filter((f) => /portre|portrait/i.test(f)).every((f) => f.startsWith('assets/img/portrait/')), 'başka portre var');
 
 const titles = new Set(), descs = new Set();
