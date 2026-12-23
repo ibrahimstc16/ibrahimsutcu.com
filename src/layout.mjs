@@ -44,7 +44,7 @@ export function layout(p, l, v) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title}</title>
 ${p.key === 'home' && tr ? `<meta name="yandex-verification" content="${site.yandex}">\n` : ''}${seo}
-<meta name="theme-color" content="#F6F4EE">
+<meta name="theme-color" content="${p.cls === 'home' || p.cls === 'fba' ? '#000D17' : '#F1F4F4'}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">

@@ -75,7 +75,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     const p = await open('/', { viewport: { width: w, height: h } });
     for (const u of [...all, '/404.html']) {
       await p.goto(base + u);
-      const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('h1,h2,h3,a,button,p')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && !e.closest('.skip,.sr,dialog') && !e.classList.contains('skip') && (b.right > innerWidth + 1 || b.left < -1); }).length }));
+      const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('h1,h2,h3,a,button,p')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && !e.closest('.skip,.sr,dialog,.tabs,.yard,.cities') && !e.classList.contains('skip') && (b.right > innerWidth + 1 || b.left < -1); }).length }));
       ok(r.over <= 0 && r.cut === 0, `${name} ${w}px ${u}: taşma ${r.over}, kesik ${r.cut}`);
     }
     ok(!p.log.length, `konsol ${w}: ${p.log.join(' | ')}`); ok(!p.ext.length, `dış istek: ${p.ext}`); ok(p.mp4 === 0, `erken mp4 isteği ${p.mp4}`);
@@ -93,18 +93,40 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
   await p.goBack(); ok(new URL(p.url()).pathname === '/', 'geri düğmesi');
   await done(p);
 
-  p = await open('/amazon-fba/');
-  await p.locator('[role=tab]').first().focus(); await p.keyboard.press('ArrowRight');
-  ok(await p.locator('#adim-2').isVisible() && !(await p.locator('#adim-1').isVisible()), 'adım: ok tuşu');
-  await p.keyboard.press('End'); ok(await p.locator('#adim-4').isVisible(), 'adım: End');
-  await p.locator('[role=tab]').first().click(); await p.locator('#adim-1 .btn').click(); ok(await p.locator('#adim-2').isVisible(), 'sonraki adım');
-  await p.goto(`${base}/amazon-fba/#adim-3`); await p.reload(); ok(await p.locator('#adim-3').isVisible(), 'adım bağlantısı');
+  // Proje sekmeleri: tıklanan proje açılır ve işaretlenir, her projenin kendi görseli vardır
+  p = await open('/');
+  ok(await p.locator('.tabs a').count() === projects.length && await p.locator('.pan').count() === projects.length, 'sekme ve proje sayısı');
+  for (const i of [4, 1]) {
+    await p.locator('.tabs a').nth(i).click(); await p.waitForTimeout(1500);
+    ok(await p.locator('.tabs a[aria-current]').textContent() === projects[i].name, `sekme işareti ${projects[i].name}`);
+    ok(await p.locator('.pan h3').nth(i).evaluate((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.left + 9, b.top + b.height / 2)); }), `sekme ${projects[i].name} görünür`);
+  }
+  await p.locator('.pan .btn').nth(3).focus(); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const a = document.activeElement, b = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(b.left + 9, b.top + b.height / 2)); }), 'klavye odağı örtülü');
+  ok(await p.evaluate(() => { const s = [...document.querySelectorAll('.pan')].map((x) => x.querySelector('img').getAttribute('src')); return new Set(s).size === s.length; }), 'proje görselleri tekrar');
   await done(p);
 
-  p = await open('/projeler/');
-  await p.locator('.index a').nth(3).focus(); ok(await p.locator('.index li').nth(3).evaluate((e) => e.classList.contains('on')), 'dizin odağı');
-  await p.locator('.index a').nth(4).hover(); ok(await p.locator('.index li').nth(4).evaluate((e) => e.classList.contains('on')), 'dizin üzerine gelme');
+  // Eleme sahnesi ve kaydırınca açılan bölümler
+  p = await open('/');
+  for (const n of [0, 1, 2]) {
+    await p.locator('.sift li').nth(n).evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - innerHeight * 0.4)); await p.waitForTimeout(250);
+    ok(await p.locator('.sift').getAttribute('data-state') === String(n), `eleme adımı ${n}`);
+  }
+  for (const u of all) {
+    await p.goto(base + u);
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
+    await p.waitForTimeout(60);
+    ok(await p.locator('.wait,.hold').count() === 0, `${u}: açılmayan bölüm`);
+  }
   await done(p);
+  p = await open('/', { reducedMotion: 'reduce' }); await p.waitForTimeout(200);
+  ok(await p.locator('.wait,.hold').count() === 0 && await p.evaluate(() => document.getAnimations().length) === 0, 'hareket azaltma'); await done(p);
+
+  // VizaExpress görüntüleri sayfanın dilinde
+  for (const l of ['tr', 'en']) for (const u of [routes.home[l], routes.projects[l], routes.vizaexpress[l]]) {
+    const h = readFileSync(join(root, u, 'index.html'), 'utf8');
+    ok(h.includes(`/vizaexpress/${l}-next`) && !h.includes(`/vizaexpress/${l === 'tr' ? 'en' : 'tr'}-`), `${u}: görüntü dili`);
+  }
 
   p = await open('/#hikayem'); await p.waitForURL('**/yolculugum/'); await done(p);
   p = await open('/#gayrimenkul'); ok(p.url() === `${base}/`, 'eski #gayrimenkul'); await done(p);
@@ -126,9 +148,9 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     ok(await p.locator('.buy .btn.light').getAttribute('href') === `mailto:${site.email}?subject=${encodeURIComponent(subjects.acquisition[l])}`, `konu ${l}`); await done(p);
   }
 
-  // Betiksiz: bütün adımlar ve menü görünür
-  p = await open('/amazon-fba/', { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  for (let i = 1; i < 5; i++) ok(await p.locator(`#adim-${i}`).isVisible(), `betiksiz adım ${i}`);
+  // Betiksiz: bütün metin, projeler ve menü görünür
+  p = await open('/', { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  for (let i = 0; i < projects.length; i++) ok(await p.locator('.pan h3').nth(i).isVisible(), `betiksiz proje ${i}`);
   ok(await p.locator('.top nav a').first().isVisible(), 'betiksiz menü'); await done(p);
 
   // Film

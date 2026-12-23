@@ -19,58 +19,83 @@
     matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
   }
 
-  // Dört adım: metin akışını sekmelere çevirir
-  const steps = $('[data-steps]');
-  if (steps) {
-    const panels = $$('.step', steps);
-    const list = document.createElement('div');
-    list.className = 'tabs';
-    list.setAttribute('role', 'tablist');
-    list.setAttribute('aria-label', steps.dataset.label);
-    const tabs = panels.map((p, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.id = `tab-${i + 1}`; b.textContent = p.dataset.name;
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', p.id);
-      p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id); p.tabIndex = 0;
-      list.append(b);
-      return b;
-    });
-    const show = (n, focus) => {
-      const i = (n + panels.length) % panels.length;
-      panels.forEach((p, k) => p.classList.toggle('on', k === i));
-      tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-      if (focus) tabs[i].focus();
-    };
-    tabs.forEach((b, i) => {
-      b.addEventListener('click', () => show(i));
-      b.addEventListener('keydown', (e) => {
-        const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: panels.length - 1 }[e.key];
-        if (to !== undefined) { e.preventDefault(); show(to, true); }
-      });
-    });
-    panels.slice(0, -1).forEach((p, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn ghost'; b.textContent = `${steps.dataset.next}: ${panels[i + 1].dataset.name}`;
-      b.addEventListener('click', () => { show(i + 1, true); });
-      $('.step-text', p).append(b);
-    });
-    steps.before(list);
-    steps.classList.add('live');
-    const fromHash = () => { const i = panels.findIndex((p) => `#${p.id}` === location.hash); if (i >= 0) show(i); return i >= 0; };
-    if (!fromHash()) show(0);
-    addEventListener('hashchange', fromHash);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = 'IntersectionObserver' in window;
+
+  // Kaydırınca beliren bölümler. Yalnızca ekranın altında kalanlar gizlenir;
+  // betik yüklenmezse ya da hareket istenmiyorsa her şey baştan görünür.
+  if (seen && !calm) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+      e.target.classList.replace('wait', 'seen');
+      e.target.classList.remove('hold');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -12%' });
+    $$('[data-r]').forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('wait'); io.observe(el); } });
+    $$('[data-pan]').forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('hold'); io.observe(el); } });
   }
 
-  // Proje dizini: üzerine gelinen ya da odaklanan satırın görseli
-  $$('[data-index]').forEach((ul) => {
-    const on = (e) => {
-      const li = e.target.closest('li');
-      if (!li || !e.target.closest('a')) return;
-      $$('li', ul).forEach((x) => x.classList.toggle('on', x === li));
+  // Eleme sahnesi: okunan cümleye göre konteynerler azalır
+  const sift = $('[data-sift]');
+  if (sift && seen) {
+    const beats = $$('li', sift);
+    const go = (n) => { sift.dataset.state = n; beats.forEach((b, i) => b.classList.toggle('on', i === n)); };
+    sift.classList.add('live');
+    go(0);
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && go(beats.indexOf(e.target))), { rootMargin: '-55% 0px -44%' });
+    beats.forEach((b) => io.observe(b));
+  }
+
+  // Proje sekmeleri: görünen projeyi işaretler
+  const tabs = $('[data-tabs]');
+  if (tabs && seen) {
+    const ul = $('ul', tabs), links = $$('a', tabs), pans = $$('[data-pan]');
+    const pill = document.createElement('span');
+    pill.className = 'pill';
+    let now = -1;
+    const mark = (n) => {
+      now = n;
+      links.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const a = links[n];
+      pill.style.width = `${a.offsetWidth}px`;
+      pill.style.transform = `translateX(${a.parentElement.offsetLeft}px)`;
+      ul.scrollTo({ left: a.parentElement.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
     };
-    ul.addEventListener('pointerover', on);
-    ul.addEventListener('focusin', on);
-  });
+    links[0].before(pill);
+    mark(0);
+    // Paneller üst üste bindiği için konum, aralarındaki sabit işaretlerden okunur.
+    const marks = pans.map((p) => p.previousElementSibling);
+    let due = false;
+    const read = () => {
+      due = false;
+      const line = innerHeight * 0.45;
+      const n = Math.max(0, marks.findLastIndex((m) => m.getBoundingClientRect().top < line));
+      if (n !== now) mark(n);
+    };
+    addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(read); } }, { passive: true });
+    addEventListener('resize', () => mark(Math.max(now, 0)));
+    document.fonts?.ready.then(() => mark(Math.max(now, 0)));
+    read();
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.pushState(null, '', a.hash);
+      marks[i].scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    }));
+    // Klavyeyle geri dönüldüğünde alttaki panel örtülü kalmasın
+    pans.forEach((p, i) => p.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) marks[i].scrollIntoView(); }));
+  }
+
+  // Görseller imleci hafifçe izler (yalnızca fare, hareket azaltılmamışsa)
+  if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('[data-tilt]').forEach((el) => {
+      const m = el.firstElementChild;
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        m.style.transform = `translate(${((e.clientX - r.left) / r.width - 0.5) * -16}px, ${((e.clientY - r.top) / r.height - 0.5) * -16}px) scale(1.02)`;
+      });
+      el.addEventListener('pointerleave', () => { m.style.transform = ''; });
+    });
+  }
 
   // Yolculuk: okunan bölümü işaretle
   const guide = $('[data-guide]');
@@ -93,7 +118,7 @@
     const play = () => {
       if (!v.src) { v.src = film.dataset.film; v.controls = true; }
       poster.hidden = true; v.hidden = false; err.hidden = true;
-      film.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      film.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
       v.focus({ preventScroll: true });
       v.play().catch((e) => { if (e.name === 'NotSupportedError') fail(); });
     };

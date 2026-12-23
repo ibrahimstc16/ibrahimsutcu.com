@@ -49,48 +49,48 @@ export const projects = [
     id: 'vizaexpress', name: 'VizaExpress', status: vizaExpressStatus, next: 'app-factory',
     stage: { tr: 'Yazılım projesi, devre açık', en: 'Software project, open to transfer' },
     line: {
-      tr: 'Polonya’da oturum izni dosyasındaki belgeleri, eksikleri ve sonraki adımı tek yerde gösteriyor.',
-      en: 'Keeps the documents, gaps and next step of a Polish residence permit case in one place.',
+      tr: 'Oturum izni dosyasındaki belgeler, eksikler ve sıradaki adım. Hepsi tek ekranda.',
+      en: 'The documents, gaps and next step of a residence permit case. All on one screen.',
     },
   },
   {
     id: 'widgeboo', name: 'Widgeboo', status: 'development', next: 'sleeptales-ai',
     stage: { tr: 'Prototip, mağazalarda değil', en: 'Prototype, not in any store' },
     line: {
-      tr: 'Arkadaşların telefon ekranında ortak bir widget ve küçük bir sanal hayvan paylaşması üzerine.',
-      en: 'About friends sharing a widget and a small virtual pet on their phone screens.',
+      tr: 'Sevdiklerinizle aynı widget’ta buluşup küçük bir dost büyütmek.',
+      en: 'Meet the people you love in one widget and raise a little friend together.',
     },
   },
   {
     id: 'sleeptales-ai', name: 'SleepTales AI', status: 'development', next: 'widgeboo',
     stage: { tr: 'Tasarım ve deneme', en: 'Design and experiments' },
     line: {
-      tr: 'Sabah yazılan bir rüyayı, sahneleri birbirine bağlanan dikey bir kısa filme çevirmeyi araştırıyor.',
-      en: 'Explores turning a dream written down in the morning into a short vertical film.',
+      tr: 'Sabah yazdığınız rüya, akşam izlediğiniz kısa bir film olsa?',
+      en: 'What if the dream you wrote down this morning became a short film?',
     },
   },
   {
     id: 'app-factory', name: 'App Factory', status: 'development', next: 'sentinel',
     stage: { tr: 'İç araç, geliştiriliyor', en: 'Internal tooling, in development' },
     line: {
-      tr: 'Bir uygulama fikrini tanım, inceleme, prototip ve test sırasıyla ilerleten çalışma düzeni.',
-      en: 'A way of moving an app idea through definition, review, prototyping and testing.',
+      tr: 'Bir fikrin uygulamaya dönüşene kadar geçtiği yol, tek bir düzende.',
+      en: 'The road from an idea to an app, in one working order.',
     },
   },
   {
     id: 'sentinel', name: 'Sentinel', status: 'development', next: 'sutcy',
     stage: { tr: 'Araştırma ve simülasyon', en: 'Research and simulation' },
     line: {
-      tr: 'Arama kurtarmada bir alanın nasıl taranacağını simülasyon üzerinde inceleyen araştırma.',
-      en: 'Research into how a search-and-rescue area could be covered, worked out in simulation.',
+      tr: 'Kaybolan birini daha çabuk bulmak için drone’lar bir alanı nasıl paylaşır?',
+      en: 'How could drones share out an area to find a missing person sooner?',
     },
   },
   {
     id: 'sutcy', name: 'SUTCY', status: 'development', next: 'vizaexpress',
     stage: { tr: 'Araştırma ortamı', en: 'Research environment' },
     line: {
-      tr: 'Algoritmik alım satım fikirlerini geçmiş veri üzerinde sınamak için kurduğum araştırma ortamı.',
-      en: 'A research environment for testing algorithmic trading ideas against historical data.',
+      tr: 'Piyasa fikirlerini paraya değil, geçmiş veriye karşı sınadığım yer.',
+      en: 'Where I test market ideas against past data, not with money.',
     },
   },
 ];

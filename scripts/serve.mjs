@@ -10,7 +10,7 @@ const port = Number(process.env.PORT ?? 4173);
 /** _config.yml ile yayından çıkarılanlar burada da sunulmaz. */
 const hidden = readFileSync(join(root, '_config.yml'), 'utf8').split('\n').filter((x) => x.startsWith('  - ')).map((x) => x.slice(4).trim().replace(/\/$/, ''));
 /** @type {Record<string,string>} */
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 
 createServer((req, res) => {
   let path = '/404.html', status = 404;

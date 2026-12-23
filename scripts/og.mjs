@@ -13,13 +13,16 @@ mkdirSync(join(root, 'assets/og'), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto(`${base}/`);
-const grounds = { home: '#124943', contact: '#124943', fba: '#124943', journey: '#124943', vizaexpress: '#0C1A36', projects: '#F2C5AE', widgeboo: '#F2C5AE', 'sleeptales-ai': '#23264A', 'app-factory': '#D9DED2', sentinel: '#4C5C46', sutcy: '#E5D9BC' };
 for (const l of ['tr', 'en']) {
   for (const p of pages(l)) {
-    await page.evaluate(({ p, name, ground }) => {
-      document.body.innerHTML = `<style>body{overflow:hidden}.og{width:1200px;height:630px;display:grid;grid-template-columns:600px 600px;background:#F6F4EE}.og>div{padding:56px 40px 56px 60px;display:flex;flex-direction:column;justify-content:space-between}.og h1{font-size:66px;line-height:1.05}.og p{margin:0;font-size:30px;font-weight:600}.og>figure{background:${ground};display:grid;place-items:center;padding:32px;height:630px;overflow:hidden}.og figure>*{width:100%;max-height:566px;object-fit:contain}.route{animation:none!important}</style>
-      <div class="og"><div><p>${name}</p><h1>${p.ogTitle}</h1><p>ibrahimsutcu.com</p></div><figure>${p.ogArt}</figure></div>`;
-    }, { p, name: site.name, ground: grounds[p.key] });
+    await page.evaluate(({ p, name }) => {
+      const wide = p.ogArt === 'ship';
+      const id = p.key === 'projects' ? 'widgeboo' : p.key;
+      document.body.className = '';
+      document.body.innerHTML = `<style>*{animation:none!important;transition:none!important}body{overflow:hidden}.og{position:relative;width:1200px;height:630px;display:grid;grid-template-columns:520px 680px;overflow:hidden}.og>div{position:relative;padding:54px 0 54px 60px;display:flex;flex-direction:column;justify-content:space-between;z-index:1}.og h1{font-size:${wide ? 76 : 70}px;line-height:1;letter-spacing:-.045em;font-weight:800;width:${wide ? 640 : 470}px}.og p{margin:0;font-size:28px;font-weight:600}.og>figure{position:relative;height:630px}.og>img{position:absolute;inset:0;width:1200px;height:630px;object-fit:cover;object-position:100% 45%}</style>
+      <div class="og pan w-${wide ? 'ship' : id}" style="${wide ? 'background:#000d17;color:#fff' : ''}"><div><p>${name}</p><h1>${p.ogTitle}</h1><p>ibrahimsutcu.com</p></div>${wide ? '<img src="/assets/img/ship/wide-1672.webp" alt="">' : `<figure>${p.ogArt}</figure>`}</div>`;
+      document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+    }, { p, name: site.name });
     await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
     await page.screenshot({ path: join(root, ogPath(p.key, l)), type: 'jpeg', quality: 84 });
   }

@@ -25,7 +25,9 @@ HTML dosyalarını elle düzenlemeyin, `npm run build` üzerine yazar.
 | Sayfa metinleri (TR ve EN yan yana) | `src/pages.mjs` |
 | Portre | `inputs/ibrahim-sutcu-portrait.png` değiştirip `npm run media`; ayar `media.portrait` |
 | Film | `inputs/` içindeki MP4, ayar `media.film` |
-| Çizimler | `src/art.mjs` |
+| Açılış, proje ve Widgeboo görselleri | `inputs/gemi.png`, `projeler.png`, `widgeboo.png`, sonra `python3 scripts/images.py` |
+| VizaExpress ekranları (TR ve EN ayrı) | `inputs/vizaexpress/{tr,en}-{next,notes,case,mobile}.png`, sonra `python3 scripts/images.py` |
+| Animasyonlar | `src/styles.css` sonundaki "hareket" bölümü, `src/main.js` |
 
 ## Medya ve yayın
 

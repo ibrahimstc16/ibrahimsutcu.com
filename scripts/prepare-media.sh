@@ -4,7 +4,8 @@
 #
 #   inputs/ibrahim-sutcu-portrait.png                       -> assets/img/portrait/*.webp
 #   inputs/VizaExpress-Flagship-v4-60s-EN-1080p-music-noVO.mp4 -> media/vizaexpress-film.mp4 (+faststart, stream copy)
-#                                                           -> assets/img/vizaexpress/*.webp (afiş ve kareler)
+#                                                           -> assets/img/vizaexpress/poster-*.webp (afiş)
+#   inputs/gemi.png, projeler.png, widgeboo.png, vizaexpress/*.png -> assets/img/ (scripts/images.py)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,8 +23,8 @@ if [[ -f "$FILM" ]]; then
   mkdir -p media assets/img/vizaexpress
   # Kalite kaybı yok: yalnızca kapsayıcı yeniden yazılır, moov atom başa alınır.
   ffmpeg -v error -y -i "$FILM" -map 0 -c copy -movflags +faststart media/vizaexpress-film.mp4
-  # Afiş (00:57,5 kapanış kartı) ve hikâye kareleri
-  for spec in "poster:57.5" "next-step:26.5" "checklist:31.0" "outstanding:41.3"; do
+  # Afiş: 00:57,5 kapanış kartı
+  for spec in "poster:57.5"; do
     name="${spec%%:*}"; t="${spec##*:}"
     ffmpeg -v error -y -ss "$t" -i "$FILM" -frames:v 1 -f image2 -c:v png "/tmp/vx-$name.png"
     python3 -I scripts/still.py "/tmp/vx-$name.png" "assets/img/vizaexpress/$name"
@@ -31,3 +32,5 @@ if [[ -f "$FILM" ]]; then
 else
   echo "Film bulunamadı: $FILM (sayfa film olmadan çalışır)" >&2
 fi
+
+if [[ -f inputs/gemi.png ]]; then python3 scripts/images.py; else echo "Görsel kaynakları yok, assets/img içindeki kopyalar kullanılır" >&2; fi
