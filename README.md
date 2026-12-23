@@ -1,7 +1,34 @@
 # ibrahimsutcu.com
 
-İbrahim Sütcü'nün kişisel web sitesi. Statik HTML/CSS/JS, GitHub Pages üzerinde yayınlanır.
+İbrahim Sütçü'nün kişisel sitesi. Türkçe ve İngilizce, 22 statik sayfa. GitHub Pages `main` dalının kökünü yayınlar.
 
-- `index.html`: tüm sayfa
-- `assets/`: fotoğraf, favicon ve sosyal medya görseli
-- `CNAME`: özel alan adı (ibrahimsutcu.com)
+## Çalıştırma
+
+```bash
+npm install
+npm run media     # inputs/ içindeki portre ve filmden web kopyalarını üretir (ffmpeg, Python + Pillow)
+npm run build     # src/ -> depo kökündeki HTML dosyaları
+npm run serve     # http://localhost:4173
+npm test          # sunucu açıkken: bağlantı, içerik, menü, film denetimleri (Playwright)
+npm run og        # sunucu açıkken: paylaşım görselleri ve simgeler (Playwright)
+```
+
+HTML dosyalarını elle düzenlemeyin, `npm run build` üzerine yazar.
+
+## Neyi nerede değiştirirsiniz?
+
+| Ne | Nerede |
+| --- | --- |
+| E-posta, LinkedIn, konu satırları | `src/site.mjs` |
+| VizaExpress satış durumu (bütün sayfalar) | `src/site.mjs`, `vizaExpressStatus` |
+| Proje aşamaları ve tek cümlelik tanıtımlar | `src/site.mjs`, `projects` |
+| Sayfa metinleri (TR ve EN yan yana) | `src/pages.mjs` |
+| Portre | `inputs/ibrahim-sutcu-portrait.png` değiştirip `npm run media`; ayar `media.portrait` |
+| Film | `inputs/` içindeki MP4, ayar `media.film` |
+| Çizimler | `src/art.mjs` |
+
+## Medya ve yayın
+
+- `inputs/` (asıl dosyalar) ve `media/` git'e girmez.
+- Film yayında `/media/vizaexpress-film.mp4` adresinde olmalı (44,6 MB, yeniden kodlanmadı, yalnızca faststart). Yayından önce `git add -f media/vizaexpress-film.mp4` gerekir. GitHub'ın dosya sınırı 100 MB. Dosya yoksa sayfa açıklama gösterir, diğer bölümler çalışır.
+- `_config.yml` kaynak kodu ve bu dosyayı yayından çıkarır. `.nojekyll` eklemeyin, yoksa bu ayar devre dışı kalır.

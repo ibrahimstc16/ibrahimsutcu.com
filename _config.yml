@@ -1,0 +1,10 @@
+# GitHub Pages: aşağıdakiler depoda kalır ama yayınlanmaz.
+exclude:
+  - README.md
+  - package.json
+  - package-lock.json
+  - jsconfig.json
+  - src/
+  - scripts/
+  - inputs/
+  - node_modules/

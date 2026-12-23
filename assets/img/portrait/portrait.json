@@ -1,0 +1,26 @@
+{
+  "width": 1122,
+  "height": 1402,
+  "sizes": [
+    {
+      "w": 400,
+      "h": 500,
+      "file": "ibrahim-sutcu-400.webp"
+    },
+    {
+      "w": 640,
+      "h": 800,
+      "file": "ibrahim-sutcu-640.webp"
+    },
+    {
+      "w": 880,
+      "h": 1100,
+      "file": "ibrahim-sutcu-880.webp"
+    },
+    {
+      "w": 1122,
+      "h": 1402,
+      "file": "ibrahim-sutcu-1122.webp"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "compilerOptions": { "checkJs": true, "noEmit": true, "strict": true, "target": "ES2023", "module": "NodeNext", "types": ["node"] }, "include": ["src/*.mjs", "scripts/build.mjs", "scripts/serve.mjs"] }
